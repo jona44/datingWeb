@@ -17,6 +17,7 @@ from .views import (
     SocialLoginView,
     current_user,
     get_geographic_metadata,
+    get_safety_standards,
     logout_user,
     phone_send_otp,
     phone_verify_otp,
@@ -52,6 +53,7 @@ urlpatterns = [
     
     # Metadata
     path('meta/geographic/', get_geographic_metadata, name='geographic-metadata'),
+    path('meta/safety/', get_safety_standards, name='safety-standards'),
     
     # ViewSet routes
     path('', include(router.urls)),

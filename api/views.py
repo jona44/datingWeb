@@ -48,6 +48,45 @@ def get_geographic_metadata(request):
     })
 
 
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def get_safety_standards(request):
+    """
+    Returns published safety standards, child safety policy, and safety contact
+    information for the active app variant.
+    """
+    import os
+    variant = getattr(request, 'app_variant', os.getenv('APP_VARIANT', 'hiv_plus'))
+    if variant == 'hiv_plus':
+        app_name = 'GetLovePlus'
+        safety_email = os.getenv('SAFETY_CONTACT_EMAIL', 'safety@getloveplus.com')
+    else:
+        app_name = 'LoveByte'
+        safety_email = os.getenv('SAFETY_CONTACT_EMAIL', 'safety@lovebyte.app')
+
+    return Response({
+        'app_name': app_name,
+        'variant': variant,
+        'minimum_age': 18,
+        'contact': {
+            'email': safety_email,
+            'response_time_hours': 24,
+        },
+        'child_safety': {
+            'zero_tolerance_csam': True,
+            'reports_to_ncmec': True,
+            'ncmec_url': 'https://www.missingkids.org/gethelpnow/cybertipline',
+            'policy_summary': (
+                f'{app_name} strictly prohibits Child Sexual Abuse Material (CSAM) and '
+                'Child Sexual Exploitation and Abuse (CSAE). Users must be 18 or older. '
+                'Any violation results in immediate permanent termination and reporting to '
+                'NCMEC and law enforcement.'
+            ),
+        },
+        'safety_url': request.build_absolute_uri('/safety/'),
+    })
+
+
 # ==================== AUTHENTICATION VIEWS ====================
 
 @api_view(['POST'])
@@ -730,6 +769,11 @@ class ReportViewSet(viewsets.ModelViewSet):
                 reporter=self.request.user.profile,
                 reported=reported_profile
             )
+            if self.request.data.get('block_also'):
+                Block.objects.get_or_create(
+                    blocker=self.request.user.profile,
+                    blocked=reported_profile,
+                )
         except Profile.DoesNotExist:
             raise serializers.ValidationError({'detail': 'Profile not found.'})
 

@@ -50,10 +50,11 @@ class Block(models.Model):
 class Report(models.Model):
     """User reports for inappropriate behavior"""
     REASON_CHOICES = [
-        ('spam', 'Spam or fake account'),
-        ('inappropriate', 'Inappropriate content or behavior'),
+        ('child_safety', 'Child safety concern (CSAE / CSAM)'),
+        ('underage', 'Appears to be underage (under 18)'),
         ('harassment', 'Harassment or bullying'),
-        ('underage', 'Appears to be underage'),
+        ('inappropriate', 'Inappropriate content or behavior'),
+        ('spam', 'Spam or fake account'),
         ('scam', 'Scam or fraud'),
         ('other', 'Other'),
     ]

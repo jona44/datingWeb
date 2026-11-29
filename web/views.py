@@ -459,3 +459,8 @@ def terms_view(request):
 def data_deletion_view(request):
     """Data Deletion Instructions page"""
     return render(request, 'web/legal/data_deletion.html')
+
+
+def safety_view(request):
+    """Published safety standards page (required for Google Play dating category)"""
+    return render(request, 'web/legal/safety.html')

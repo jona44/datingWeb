@@ -12,9 +12,17 @@ class ProfileInline(admin.StackedInline):
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     inlines = (ProfileInline,)
-    list_display = ('phone_number', 'email', 'is_staff', 'is_active', 'date_joined')
-    list_filter = ('is_staff', 'is_superuser', 'is_active')
+    list_display = ('phone_number', 'email', 'app_variant', 'is_staff', 'is_active', 'date_joined')
+    list_filter = ('profile__app_variant', 'is_staff', 'is_superuser', 'is_active')
     ordering = ('phone_number',)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('profile')
+
+    def app_variant(self, obj):
+        return obj.profile.get_app_variant_display() if hasattr(obj, 'profile') else '-'
+    app_variant.short_description = 'App Variant'
+    app_variant.admin_order_field = 'profile__app_variant'
     fieldsets = (
         (None, {'fields': ('phone_number', 'email', 'password')}),
         ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),

@@ -21,4 +21,5 @@ urlpatterns = [
     path('privacy-policy/', views.privacy_view, name='privacy_policy'),
     path('terms/', views.terms_view, name='terms'),
     path('data-deletion/', views.data_deletion_view, name='data_deletion'),
+    path('safety/', views.safety_view, name='safety'),
 ]
