@@ -214,10 +214,14 @@ def logout_user(request):
         return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 
-@api_view(['GET'])
+@api_view(['GET', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def current_user(request):
-    """Get current authenticated user"""
+    """Get or permanently delete the current authenticated user"""
+    if request.method == 'DELETE':
+        request.user.delete()
+        return Response({'detail': 'Account permanently deleted.'}, status=status.HTTP_200_OK)
+
     serializer = UserSerializer(request.user)
     return Response(serializer.data)
 

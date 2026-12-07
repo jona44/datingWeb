@@ -2,6 +2,11 @@ import os
 from django.conf import settings
 from django.shortcuts import redirect
 
+try:
+    import sentry_sdk
+except ImportError:  # pragma: no cover - optional before dependency install
+    sentry_sdk = None
+
 
 class VariantMiddleware:
     """
@@ -67,6 +72,7 @@ class VariantMiddleware:
 
         # Determine if we have an explicit single-domain URL prefix
         path_info = request.path_info
+        is_health_check = path_info.rstrip('/') == '/healthz'
         path_parts = path_info.lstrip('/').split('/', 1)
         first_segment = path_parts[0]
 
@@ -80,12 +86,12 @@ class VariantMiddleware:
         if header_variant in ('hiv_plus', 'general', 'diversehearts', 'hivplus', 'hiv-plus', 'diverse-hearts', 'lovebyte', 'loveplus', 'getloveplus', 'getlove-plus'):
             # Header always wins — update session so web views stay consistent too
             request.app_variant = self._normalize_variant(header_variant)
-            if hasattr(request, 'session'):
+            if hasattr(request, 'session') and not is_health_check:
                 request.session['app_variant'] = request.app_variant
         elif prefix_stripped:
             request.app_variant = prefix_variant
             # Update session so sub-requests within the same session stay on this variant
-            if hasattr(request, 'session'):
+            if hasattr(request, 'session') and not is_health_check:
                 request.session['app_variant'] = request.app_variant
 
             # Rewrite path_info and path to strip the variant prefix
@@ -114,8 +120,11 @@ class VariantMiddleware:
                 )
 
             # Persist to session only when no stronger signal exists
-            if hasattr(request, 'session') and getattr(request, 'app_variant', None):
+            if hasattr(request, 'session') and getattr(request, 'app_variant', None) and not is_health_check:
                 request.session['app_variant'] = request.app_variant
+
+        if sentry_sdk is not None and sentry_sdk.is_initialized() and getattr(request, 'app_variant', None):
+            sentry_sdk.set_tag('app_variant', request.app_variant)
 
         # Redirect legacy root URLs to the explicit variant prefix when appropriate.
         # Only do this if we did not just strip the prefix to avoid redirect loops.

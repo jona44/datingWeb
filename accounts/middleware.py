@@ -30,8 +30,22 @@ class ProfileCompletionMiddleware:
             is_onboarding_path = request.path.startswith("/accounts/onboarding/")
             is_admin_path = request.path.startswith("/admin/")
             is_static_path = request.path.startswith("/static/") or request.path.startswith("/media/")
+            is_legal_path = request.path in {
+                "/data-deletion/",
+                "/privacy-policy/",
+                "/terms/",
+                "/safety/",
+            }
+            is_health_path = request.path.rstrip("/") == "/healthz"
             
-            if request.path not in [logout_url, welcome_url] and not is_onboarding_path and not is_admin_path and not is_static_path:
+            if (
+                request.path not in [logout_url, welcome_url]
+                and not is_onboarding_path
+                and not is_admin_path
+                and not is_static_path
+                and not is_legal_path
+                and not is_health_path
+            ):
                 # Admins and staff don't need to complete profiles to access tools
                 if request.user.is_staff or request.user.is_superuser:
                     return self.get_response(request)

@@ -1,4 +1,4 @@
-﻿asgiref==3.11.0
+asgiref==3.11.0
 attrs==25.4.0
 autobahn==25.12.2
 Automat==25.4.16
@@ -61,3 +61,4 @@ django-cloudinary-storage==0.3.0
 six==1.17.0
 django-phonenumber-field==9.0.0
 phonenumbers==9.0.42
+sentry-sdk==3.0.2

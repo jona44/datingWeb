@@ -45,9 +45,9 @@
                     <p class="text-sm">
                         Send an email with the subject line <strong>"Account Deletion Request - {{ brand_name }}"</strong> to:
                     </p>
-                    <a href="mailto:support@lovebyte.online?subject=Account%20and%20Data%20Deletion%20Request%20-%20{{ brand_name }}&body=Please%20delete%20my%20account%20and%20all%20associated%20data%20from%20{{ brand_name }}.%0A%0ARegistered%20Phone%20Number%20or%20Email:%20" 
+                    <a href="mailto:{{ brand_support_email }}?subject=Account%20and%20Data%20Deletion%20Request%20-%20{{ brand_name }}&body=Please%20delete%20my%20account%20and%20all%20associated%20data%20from%20{{ brand_name }}%20({{ brand_domain }}).%0A%0ARegistered%20Phone%20Number%20or%20Email:%20" 
                        class="inline-block text-lg font-bold text-{{ brand_primary }} hover:underline">
-                        support@lovebyte.online
+                        {{ brand_support_email }}
                     </a>
                     <p class="text-xs text-gray-500">
                         Please include the phone number or email address associated with your account so we can verify and fulfill your request. Manual requests are processed within 48 to 72 hours.

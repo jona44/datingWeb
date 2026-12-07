@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import os
+import sys
 from urllib.parse import quote_plus
 import dj_database_url
 from dotenv import load_dotenv
@@ -29,6 +30,42 @@ def get_bool_env(name, default=False):
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = get_bool_env('DEBUG', False)
+
+
+def configure_sentry():
+    """Initialize Sentry error monitoring and tracing when SENTRY_DSN is configured."""
+    if 'test' in sys.argv and not get_bool_env('SENTRY_ENABLE_IN_TESTS', False):
+        return False
+
+    sentry_dsn = os.getenv('SENTRY_DSN', '').strip()
+    if not sentry_dsn:
+        return False
+
+    import sentry_sdk
+
+    default_traces_rate = '1.0' if DEBUG else '0.1'
+    traces_sample_rate = float(os.getenv('SENTRY_TRACES_SAMPLE_RATE', default_traces_rate))
+    sentry_release = os.getenv('SENTRY_RELEASE', '').strip() or None
+
+    sentry_sdk.init(
+        dsn=sentry_dsn,
+        environment=os.getenv('SENTRY_ENVIRONMENT', 'development' if DEBUG else 'production'),
+        release=sentry_release,
+        traces_sample_rate=traces_sample_rate,
+        data_collection={
+            'user_info': False,
+            'cookies': {'mode': 'off'},
+            'http_headers': {'request': {'mode': 'off'}},
+            'http_bodies': [],
+            'url_query_params': {'mode': 'off'},
+            'database_query_data': False,
+            'stack_frame_variables': False,
+        },
+    )
+    return True
+
+
+SENTRY_ENABLED = configure_sentry()
 
 allowed_hosts = os.getenv('ALLOWED_HOSTS', '')
 hosts = [h.strip() for h in allowed_hosts.split(',') if h.strip()] if allowed_hosts else []
@@ -336,6 +373,7 @@ else:
 # Production Security Settings
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False' if DEBUG else 'True').lower() == 'true'
+SECURE_REDIRECT_EXEMPT = [r'^healthz/$']
 if not DEBUG:
     SESSION_COOKIE_SECURE = os.getenv('SESSION_COOKIE_SECURE', 'False').lower() == 'true'
     CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', 'False').lower() == 'true'
