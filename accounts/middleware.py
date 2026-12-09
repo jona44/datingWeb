@@ -37,6 +37,7 @@ class ProfileCompletionMiddleware:
                 "/safety/",
             }
             is_health_path = request.path.rstrip("/") == "/healthz"
+            is_well_known_path = request.path.startswith("/.well-known/")
             
             if (
                 request.path not in [logout_url, welcome_url]
@@ -45,6 +46,7 @@ class ProfileCompletionMiddleware:
                 and not is_static_path
                 and not is_legal_path
                 and not is_health_path
+                and not is_well_known_path
             ):
                 # Admins and staff don't need to complete profiles to access tools
                 if request.user.is_staff or request.user.is_superuser:

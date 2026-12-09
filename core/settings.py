@@ -373,7 +373,7 @@ else:
 # Production Security Settings
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False' if DEBUG else 'True').lower() == 'true'
-SECURE_REDIRECT_EXEMPT = [r'^healthz/$']
+SECURE_REDIRECT_EXEMPT = [r'^healthz/$', r'^\.well-known/assetlinks\.json$']
 if not DEBUG:
     SESSION_COOKIE_SECURE = os.getenv('SESSION_COOKIE_SECURE', 'False').lower() == 'true'
     CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', 'False').lower() == 'true'
@@ -494,3 +494,41 @@ OTP_EXPIRATION_SECONDS = int(os.getenv('OTP_EXPIRATION_SECONDS', '300'))
 OTP_RESEND_COOLDOWN_SECONDS = int(os.getenv('OTP_RESEND_COOLDOWN_SECONDS', '60'))
 OTP_MAX_ATTEMPTS = int(os.getenv('OTP_MAX_ATTEMPTS', '5'))
 DEV_FIXED_OTP = os.getenv('DEV_FIXED_OTP', '')
+
+# Android Digital Asset Links per app variant
+ANDROID_ASSETLINKS_BY_VARIANT = {
+    'general': [
+        {
+            'relation': [
+                'delegate_permission/common.handle_all_urls',
+                'delegate_permission/common.get_login_creds',
+            ],
+            'target': {
+                'namespace': 'android_app',
+                'package_name': 'com.dating.diversehearts',
+                'sha256_cert_fingerprints': [
+                    'FF:27:27:7E:A7:24:09:E0:12:9D:B0:9F:B6:5B:01:5E:B7:13:97:8B:D5:DF:6C:9A:5E:45:B9:C1:AE:6B:2E:B5',
+                    '29:87:07:5E:2B:14:01:F2:A3:BB:09:50:4E:88:DA:65:F3:00:4D:7F:93:D4:69:C7:A6:78:AF:89:6C:6A:D0:3B',
+                    'C9:CB:2C:8E:E4:3F:84:CE:42:94:7F:02:BD:30:2D:CE:4F:10:72:4C:77:A9:53:0D:6D:14:AD:D6:1A:32:08:71',
+                ],
+            },
+        },
+    ],
+    'hiv_plus': [
+        {
+            'relation': [
+                'delegate_permission/common.handle_all_urls',
+                'delegate_permission/common.get_login_creds',
+            ],
+            'target': {
+                'namespace': 'android_app',
+                'package_name': 'com.dating.hivplus',
+                'sha256_cert_fingerprints': [
+                    '21:3D:4B:C3:67:00:B7:E9:F7:B0:42:39:23:E3:97:47:4B:31:89:2D:49:70:D0:CB:65:A5:E1:9D:98:A7:DB:2D',
+                    'F5:27:EA:71:FB:A5:B8:DE:CD:C6:81:F7:8B:D3:0B:39:83:FF:10:6E:D2:E5:D8:90:E9:E1:37:A7:DA:A8:8A:56',
+                    'F2:9C:0F:FF:48:F9:2F:63:AC:EB:BF:C5:D3:70:11:19:9D:F4:6E:B0:3C:71:93:29:94:A6:BD:C4:48:BF:F7:4B',
+                ],
+            },
+        },
+    ],
+}
