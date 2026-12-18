@@ -97,10 +97,12 @@ class OnboardingStep4Form(forms.ModelForm):
     """Photos & Bio"""
     class Meta:
         model = Profile
-        fields = ['profile_picture', 'bio', 'location']
+        fields = ['profile_picture', 'bio']
+        labels = {
+            'bio': 'Bio (Optional)',
+        }
         widgets = {
-            'bio': forms.Textarea(attrs={'class': 'w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-pink-500', 'rows': 5, 'placeholder': 'Tell others about yourself, your interests, what you\'re looking for...'}),
-            'location': forms.TextInput(attrs={'class': 'w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-pink-500', 'placeholder': 'General area (optional)'}),
+            'bio': forms.Textarea(attrs={'class': 'w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-pink-500', 'rows': 5, 'placeholder': 'Tell others about yourself, your interests, what you\'re looking for... (optional)'}),
             'profile_picture': forms.FileInput(attrs={'class': 'w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-pink-500', 'accept': 'image/*'}),
         }
 

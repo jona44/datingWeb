@@ -71,8 +71,7 @@ class ProfilePhotoUploadTest(TestCase):
         url = reverse('onboarding_step', args=[4])
         
         data = {
-            'bio': 'Test Bio Step 4',
-            'location': 'Test Location',
+            'bio': '',
             'profile_picture': generate_image_file('main_profile.jpg'),
             'additional_photos': [generate_image_file('extra1.jpg')]
         }
@@ -80,6 +79,9 @@ class ProfilePhotoUploadTest(TestCase):
         response = self.client.post(url, data, follow=True)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(ProfilePhoto.objects.filter(profile=self.profile).count(), 1)
+        from .forms import OnboardingStep4Form
+        self.assertNotIn('location', OnboardingStep4Form().fields)
+        self.assertFalse(OnboardingStep4Form().fields['bio'].required)
 
 
 class PhoneOTPAuthenticationTest(TestCase):
@@ -231,6 +233,70 @@ class AppVariantCompatibilityTest(TestCase):
             middleware(request)
 
         self.assertEqual(request.app_variant, 'general')
+
+    def test_middleware_domain_overrides_mismatched_header(self):
+        """Variant-specific domains should take precedence over a stale X-App-Variant header."""
+        from django.test import RequestFactory
+        from web.middleware import VariantMiddleware
+
+        factory = RequestFactory()
+        request = factory.get(
+            '/api/auth/phone/verify-otp/',
+            HTTP_HOST='lovebyte.online',
+            HTTP_X_APP_VARIANT='hiv_plus',
+        )
+
+        middleware = VariantMiddleware(lambda req: req)
+        with override_settings(
+            APP_VARIANT_DOMAINS={
+                'hiv_plus': ['getloveplus.online'],
+                'general': ['lovebyte.online'],
+            }
+        ):
+            middleware(request)
+
+        self.assertEqual(request.app_variant, 'general')
+
+    def test_web_and_api_signup_on_lovebyte_domain_registers_general_variant(self):
+        """New users signing up on lovebyte.online should be assigned app_variant='general'."""
+        with override_settings(
+            DEBUG=True,
+            DEV_FIXED_OTP='123456',
+            APP_VARIANT_DOMAINS={
+                'hiv_plus': ['getloveplus.online'],
+                'general': ['lovebyte.online'],
+            },
+        ):
+            web_phone = '+27821112233'
+            self.client.post(reverse('send_otp'), {'phone_number': web_phone}, HTTP_HOST='lovebyte.online')
+            web_resp = self.client.post(
+                reverse('verify_otp'),
+                {'phone_number': web_phone, 'otp': '123456'},
+                HTTP_HOST='lovebyte.online',
+            )
+            self.assertEqual(web_resp.status_code, 200)
+            web_user = User.objects.get(phone_number=web_phone)
+            self.assertEqual(web_user.profile.app_variant, 'general')
+
+            api_client = Client()
+            api_phone = '+27821112244'
+            api_client.post(
+                reverse('phone_send_otp'),
+                {'phone_number': api_phone},
+                content_type='application/json',
+                HTTP_HOST='lovebyte.online',
+                HTTP_X_APP_VARIANT='hiv_plus',
+            )
+            api_resp = api_client.post(
+                reverse('phone_verify_otp'),
+                {'phone_number': api_phone, 'otp': '123456'},
+                content_type='application/json',
+                HTTP_HOST='lovebyte.online',
+                HTTP_X_APP_VARIANT='hiv_plus',
+            )
+            self.assertEqual(api_resp.status_code, 200)
+            api_user = User.objects.get(phone_number=api_phone)
+            self.assertEqual(api_user.profile.app_variant, 'general')
 
 
 class BulkSMSBackendTest(TestCase):

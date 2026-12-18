@@ -14,6 +14,9 @@ COUNTRY_CHOICES = [
     ('Tanzania', 'Tanzania'),
     ('Burundi', 'Burundi'),
     ('Rwanda', 'Rwanda'),
+    ('United Kingdom', 'United Kingdom'),
+    ('Nigeria' ,'Nigeria'),
+    ('Ghana','Ghana'),       
     ('Other', 'Other'),
 ]
 
@@ -163,6 +166,57 @@ GEOGRAPHIC_DATA = {
             ('Tsonga', 'Tsonga'),
             ('Lomwe', 'Lomwe'),
             ('Sena', 'Sena'),
+        ]
+    },
+    'United Kingdom': {
+        'demonym': 'British',
+        'cities': [
+            'London', 'Birmingham', 'Manchester', 'Leeds', 'Glasgow',
+            'Liverpool', 'Bristol', 'Sheffield', 'Edinburgh', 'Cardiff',
+            'Belfast', 'Leicester', 'Coventry', 'Nottingham', 'Newcastle'
+        ],
+        'ethnicities': [
+            ('English', 'English'),
+            ('Scottish', 'Scottish'),
+            ('Welsh', 'Welsh'),
+            ('Northern Irish', 'Northern Irish'),
+            ('Irish', 'Irish'),
+            ('Black British', 'Black British'),
+            ('British Asian', 'British Asian'),
+        ]
+    },
+    'Nigeria': {
+        'demonym': 'Nigerian',
+        'cities': [
+            'Lagos', 'Abuja', 'Kano', 'Ibadan', 'Port Harcourt',
+            'Benin City', 'Kaduna', 'Enugu', 'Jos', 'Onitsha',
+            'Abeokuta', 'Warri', 'Calabar'
+        ],
+        'ethnicities': [
+            ('Hausa', 'Hausa'),
+            ('Yoruba', 'Yoruba'),
+            ('Igbo', 'Igbo'),
+            ('Fulani', 'Fulani'),
+            ('Ijaw', 'Ijaw'),
+            ('Kanuri', 'Kanuri'),
+            ('Ibibio', 'Ibibio'),
+            ('Tiv', 'Tiv'),
+            ('Edo', 'Edo'),
+        ]
+    },
+    'Ghana': {
+        'demonym': 'Ghanaian',
+        'cities': [
+            'Accra', 'Kumasi', 'Tamale', 'Takoradi', 'Tema',
+            'Cape Coast', 'Sunyani', 'Koforidua', 'Ho', 'Wa'
+        ],
+        'ethnicities': [
+            ('Akan', 'Akan'),
+            ('Mole-Dagbani', 'Mole-Dagbani'),
+            ('Ewe', 'Ewe'),
+            ('Ga-Dangme', 'Ga-Dangme'),
+            ('Gurma', 'Gurma'),
+            ('Guan', 'Guan'),
         ]
     },
 }

@@ -86,8 +86,16 @@ class VariantMiddleware:
             prefix_variant = 'general'
             prefix_stripped = True
 
-        if header_variant in ('hiv_plus', 'general', 'diversehearts', 'hivplus', 'hiv-plus', 'diverse-hearts', 'lovebyte', 'loveplus', 'getloveplus', 'getlove-plus'):
-            # Header always wins — update session so web views stay consistent too
+        domain_variant = self._variant_for_host(host)
+
+        if domain_variant:
+            # Variant-specific domains (e.g. lovebyte.online, getloveplus.online) are authoritative
+            # over client headers so a stale/default X-App-Variant cannot cross-register users.
+            request.app_variant = domain_variant
+            if hasattr(request, 'session') and not skip_session_write:
+                request.session['app_variant'] = request.app_variant
+        elif header_variant in ('hiv_plus', 'general', 'diversehearts', 'hivplus', 'hiv-plus', 'diverse-hearts', 'lovebyte', 'loveplus', 'getloveplus', 'getlove-plus'):
+            # Header wins on shared/local hosts (e.g. localhost, IP, testserver)
             request.app_variant = self._normalize_variant(header_variant)
             if hasattr(request, 'session') and not skip_session_write:
                 request.session['app_variant'] = request.app_variant
@@ -104,12 +112,8 @@ class VariantMiddleware:
             request.path_info = new_path
             request.path = new_path
         else:
-            # No explicit signal: check domain mapping first, then session, then env fallback.
-            # Domain mapping is preferred over a stale session on a single-domain deployment.
-            domain_variant = self._variant_for_host(host)
-            if domain_variant:
-                request.app_variant = domain_variant
-            elif any(marker in host for marker in ('diversehearts', 'general', 'diverse-hearts', 'lovebyte')):
+            # No explicit signal: check host markers, then session, then env fallback.
+            if any(marker in host for marker in ('diversehearts', 'general', 'diverse-hearts', 'lovebyte')):
                 request.app_variant = 'general'
             elif any(marker in host for marker in ('hivplus', 'hiv-plus', 'loveplus', 'getloveplus')):
                 request.app_variant = 'hiv_plus'
